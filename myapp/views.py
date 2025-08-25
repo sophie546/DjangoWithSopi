@@ -9,66 +9,54 @@ from django.contrib import messages
 
 
 def home(request):
-    logged = request.session.get('isLogin',False)
-    username = request.session.get('username','Guest')
-    items = request.session.get('items',[])
+    logged = request.session.get('isLogin', False)
+    name = request.session.get('username','Guest')
+    items = request.session.get('items',['Banana','Apple','Mango'])
 
-    if logged:
-        context = {
-            'username' : username,
-            'items' : items,
-            'isLogin' : logged,
-        }
-    else:
-        context = {
-            'username': None,
-            'items': [],
-            'isLogin': False,
-        }
-    return render(request,'home.html',context)
-
+    context = {
+    'username': name,
+    'isLogin': logged,
+    'items': items
+    }
+    return render(request,"home.html", context)
 
 def login_view(request):
-    if request.method == 'POST':
+    if request.method == "POST":
         username = request.POST.get('username')
         password = request.POST.get('password')
 
         if username == 'Sophia' and password == '123':
-            request.session['isLogin'] = True
             request.session['username'] = username
-            if 'items' not in request.session:
-                request.session['items'] = ['Apple','Banana','Avocado']
+            request.session['isLogin'] = True
             return redirect('home')
         else:
-            request.session['isLogin'] = False
-            messages.error(request, 'Username or password is incorrect')
+            messages.error(request,'Incorrect Username or Password')
 
-    return render(request,'login.html')
+    return render(request,"login.html")
 
-def logout_view(request):
-    request.session.flush()
-    logged = request.session.get('isLogin',False)
-    return redirect('home')
-
-def edit_profile(request):
-    username = request.session.get('username','')
-    items = request.session.get('items',['Apple','Banana','Avocado'])
+def editProfile_view(request):
+    username = request.session.get('username')
+    items = request.session.get('items', ['Apple', 'Banana', 'Avocado'])
 
     if request.method == 'POST':
         username = request.POST.get('username')
-        request.session['username'] = username
-
         items = [
-            request.POST.get('item1'),
-            request.POST.get('item2'),
-            request.POST.get('item3')
+            request.POST.get("item1"),
+            request.POST.get("item2"),
+            request.POST.get("item3")
         ]
+
+        request.session['username'] = username
         request.session['items'] = items
-        return redirect('home')
+        return redirect("home")
 
     context = {
-        'username' : username,
+        'username':username,
         'items': items
     }
-    return render(request,'editProfile.html',context)
+    return render(request,"editProfile.html",context)
 
+
+def logout_view(request):
+    request.session.flush()
+    return redirect("home")
